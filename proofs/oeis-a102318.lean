@@ -2,7 +2,8 @@ import OMAStatements.S_oeis_a102318
 import Mathlib
 
 -- Problem: A102318, two recurrences for the mean binomial transform of the Catalan numbers.
--- Credit: @Uynet
+-- Original proof: @Uynet.
+-- Denominator-proof simplification: @macneil78.
 --
 -- For e with e^2 = 1 put T n = sum_k e^(n-k) * C(n,k) * Cat k. A telescoping sum with
 -- G k = k (k+1) C(n+2,k) e^k Cat k gives the second-order recurrence
@@ -16,16 +17,10 @@ open OMA.S_oeis_a102318 Finset
 
 theorem cat_step (k : ℕ) :
     ((k : ℚ) + 2) * (catalan (k + 1) : ℚ) = (4 * (k : ℚ) + 2) * (catalan k : ℚ) := by
-  have h1 := succ_mul_catalan_eq_centralBinom (k + 1)
-  have h2 := succ_mul_catalan_eq_centralBinom k
-  have h3 := Nat.succ_mul_centralBinom_succ k
-  have e1 : ((k : ℚ) + 1 + 1) * (catalan (k + 1) : ℚ) = (Nat.centralBinom (k + 1) : ℚ) := by
-    exact_mod_cast h1
-  have e2 : ((k : ℚ) + 1) * (catalan k : ℚ) = (Nat.centralBinom k : ℚ) := by
-    exact_mod_cast h2
-  have e3 : ((k : ℚ) + 1) * (Nat.centralBinom (k + 1) : ℚ) =
-      2 * (2 * (k : ℚ) + 1) * (Nat.centralBinom k : ℚ) := by
-    exact_mod_cast h3
+  have e1 := congrArg (fun n : ℕ => (n : ℚ)) (succ_mul_catalan_eq_centralBinom (k + 1))
+  have e2 := congrArg (fun n : ℕ => (n : ℚ)) (succ_mul_catalan_eq_centralBinom k)
+  have e3 := congrArg (fun n : ℕ => (n : ℚ)) (Nat.succ_mul_centralBinom_succ k)
+  push_cast at e1 e2 e3
   have hk : ((k : ℚ) + 1) ≠ 0 := by positivity
   apply mul_left_cancel₀ hk
   linear_combination ((k : ℚ) + 1) * e1 + e3 - 2 * (2 * (k : ℚ) + 1) * e2
@@ -33,9 +28,7 @@ theorem cat_step (k : ℕ) :
 theorem choose_step (N k : ℕ) :
     ((k : ℚ) + 1) * (N.choose (k + 1) : ℚ) = ((N : ℚ) - k) * (N.choose k : ℚ) := by
   rcases le_or_gt k N with h | h
-  · have h1 := Nat.choose_succ_right_eq N k
-    have h2 : ((N.choose (k + 1) * (k + 1) : ℕ) : ℚ) = ((N.choose k * (N - k) : ℕ) : ℚ) := by
-      rw [h1]
+  · have h2 := congrArg (fun n : ℕ => (n : ℚ)) (Nat.choose_succ_right_eq N k)
     push_cast [Nat.cast_sub h] at h2
     linarith
   · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (Nat.lt_succ_of_lt h)]
@@ -45,9 +38,7 @@ theorem choose_up (n m k : ℕ) (hm : m = n + 1) :
     (n.choose k : ℚ) * (m : ℚ) = (m.choose k : ℚ) * ((m : ℚ) - k) := by
   subst hm
   rcases le_or_gt k (n + 1) with h | h
-  · have h1 := Nat.choose_mul_succ_eq n k
-    have h2 : ((n.choose k * (n + 1) : ℕ) : ℚ) = (((n + 1).choose k * (n + 1 - k) : ℕ) : ℚ) := by
-      rw [h1]
+  · have h2 := congrArg (fun n : ℕ => (n : ℚ)) (Nat.choose_mul_succ_eq n k)
     push_cast [Nat.cast_sub h] at h2 ⊢
     linarith
   · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (Nat.lt_of_succ_lt h)]
@@ -176,35 +167,20 @@ theorem solve (a : ℕ → ℚ) (p q : ℚ → ℚ)
     a (m + 4) = (p ((m : ℚ) + 2) * a (m + 3) + q ((m : ℚ) + 2) * a (m + 2)) / ((m : ℚ) + 5) ∧
     a (m + 5) = (p ((m : ℚ) + 3) * a (m + 4) + q ((m : ℚ) + 3) * a (m + 3)) / ((m : ℚ) + 6) := by
   have h0 := h m
-  have h1 : (((m + 1 : ℕ) : ℚ) + 3) * a (m + 3)
-      = p ((m + 1 : ℕ) : ℚ) * a (m + 2) + q ((m + 1 : ℕ) : ℚ) * a (m + 1) := h (m + 1)
-  have h2 : (((m + 2 : ℕ) : ℚ) + 3) * a (m + 4)
-      = p ((m + 2 : ℕ) : ℚ) * a (m + 3) + q ((m + 2 : ℕ) : ℚ) * a (m + 2) := h (m + 2)
-  have h3 : (((m + 3 : ℕ) : ℚ) + 3) * a (m + 5)
-      = p ((m + 3 : ℕ) : ℚ) * a (m + 4) + q ((m + 3 : ℕ) : ℚ) * a (m + 3) := h (m + 3)
+  have h1 := h (m + 1)
+  have h2 := h (m + 2)
+  have h3 := h (m + 3)
   push_cast at h1 h2 h3
-  have d3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have d4 : ((m : ℚ) + 4) ≠ 0 := by positivity
-  have d5 : ((m : ℚ) + 5) ≠ 0 := by positivity
-  have d6 : ((m : ℚ) + 6) ≠ 0 := by positivity
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [eq_div_iff d3]; linarith
-  · rw [eq_div_iff d4]; linarith
-  · rw [eq_div_iff d5]; linarith
-  · rw [eq_div_iff d6]; linarith
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [eq_div_iff (by positivity)] <;> linarith
 
 theorem five_P (a : ℕ → ℚ)
     (h : ∀ n : ℕ, ((n : ℚ) + 3) * a (n + 2)
       = (6 * (n : ℚ) + 10) * a (n + 1) + (-5 * ((n : ℚ) + 1)) * a n)
     (m : ℕ) : orderFive a m = 0 := by
   obtain ⟨e2, e3, e4, e5⟩ := solve a (fun x => 6 * x + 10) (fun x => -5 * (x + 1)) h m
-  have d3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have d4 : ((m : ℚ) + 4) ≠ 0 := by positivity
-  have d5 : ((m : ℚ) + 5) ≠ 0 := by positivity
-  have d6 : ((m : ℚ) + 6) ≠ 0 := by positivity
   simp only [orderFive]
   rw [e5, e4, e3, e2]
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 theorem four_P (a : ℕ → ℚ)
@@ -212,12 +188,9 @@ theorem four_P (a : ℕ → ℚ)
       = (6 * (n : ℚ) + 10) * a (n + 1) + (-5 * ((n : ℚ) + 1)) * a n)
     (m : ℕ) : orderFour a m = 0 := by
   obtain ⟨e2, e3, e4, _⟩ := solve a (fun x => 6 * x + 10) (fun x => -5 * (x + 1)) h m
-  have d3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have d4 : ((m : ℚ) + 4) ≠ 0 := by positivity
-  have d5 : ((m : ℚ) + 5) ≠ 0 := by positivity
   simp only [orderFour]
   rw [e4, e3, e2]
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 theorem five_R (a : ℕ → ℚ)
@@ -225,13 +198,9 @@ theorem five_R (a : ℕ → ℚ)
       = (2 * (n : ℚ) + 2) * a (n + 1) + (3 * ((n : ℚ) + 1)) * a n)
     (m : ℕ) : orderFive a m = 0 := by
   obtain ⟨e2, e3, e4, e5⟩ := solve a (fun x => 2 * x + 2) (fun x => 3 * (x + 1)) h m
-  have d3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have d4 : ((m : ℚ) + 4) ≠ 0 := by positivity
-  have d5 : ((m : ℚ) + 5) ≠ 0 := by positivity
-  have d6 : ((m : ℚ) + 6) ≠ 0 := by positivity
   simp only [orderFive]
   rw [e5, e4, e3, e2]
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 theorem four_R (a : ℕ → ℚ)
@@ -239,12 +208,9 @@ theorem four_R (a : ℕ → ℚ)
       = (2 * (n : ℚ) + 2) * a (n + 1) + (3 * ((n : ℚ) + 1)) * a n)
     (m : ℕ) : orderFour a m = 0 := by
   obtain ⟨e2, e3, e4, _⟩ := solve a (fun x => 2 * x + 2) (fun x => 3 * (x + 1)) h m
-  have d3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have d4 : ((m : ℚ) + 4) ≠ 0 := by positivity
-  have d5 : ((m : ℚ) + 5) ≠ 0 := by positivity
   simp only [orderFour]
   rw [e4, e3, e2]
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 theorem five_lin (m : ℕ) :
