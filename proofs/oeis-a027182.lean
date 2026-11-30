@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a027182
 import Mathlib
 
+-- Denominator-positivity simplification: @macneil78.
 namespace OMA.S_oeis_a027182
 
 /- Ratio lemmas for creative-telescoping term proofs (paste inside the helper namespace; needs `import Mathlib`).
@@ -114,13 +115,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a027182.main := by
     OMA.S_oeis_a027182.a_closed (m + 2), OMA.S_oeis_a027182.a_closed (m + 1)]
   simp only [OMA.S_oeis_a027182.cbq_succ]
   push_cast
-  have h1 : ((m : ℚ) + 1) ≠ 0 := by positivity
-  have h2 : ((m : ℚ) + 2) ≠ 0 := by positivity
-  have h3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have h4 : ((m : ℚ) + 4) ≠ 0 := by positivity
-  have h5 : ((m : ℚ) + 5) ≠ 0 := by positivity
-  have h6 : ((m : ℚ) + 6) ≠ 0 := by positivity
-  have h7 : ((m : ℚ) + 7) ≠ 0 := by positivity
-  have h8 : ((m : ℚ) + 8) ≠ 0 := by positivity
-  field_simp
+  field_simp (disch := positivity)
   ring
