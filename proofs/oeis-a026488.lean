@@ -2,6 +2,8 @@ import OMAStatements.S_oeis_a026488
 import Mathlib
 
 /-!
+Finite-case proof simplification: @macneil78.
+
 OEIS A026488: a(2) = 3 and a(n) = 3n - 5 for n ≥ 3.
 
 Strong induction. Suppose a(1) = 1, a(2) = 3 and a(k) = 3k - 5 for 3 ≤ k ≤ m, with m ≥ 3.
@@ -33,13 +35,7 @@ lemma two (a : ℕ → ℕ) (h1 : a 1 = 1) (hrec : a 2 = sInf {x : ℕ | Good a 
   apply val_of_least hrec
   · refine ⟨by omega, ?_⟩
     intro i j k hi hij hjk hk
-    have hi' : i = 1 ∨ i = 2 := by omega
-    have hj' : j = 1 ∨ j = 2 := by omega
-    have hk' : k = 1 ∨ k = 2 := by omega
-    rcases hi' with rfl | rfl <;> rcases hj' with rfl | rfl <;> rcases hk' with rfl | rfl <;>
-      first
-        | omega
-        | norm_num [h1]
+    interval_cases k <;> interval_cases j <;> interval_cases i <;> norm_num [h1]
   · intro y hy hgood
     have hy2 : y = 2 := by
       have := hgood.1
@@ -53,14 +49,7 @@ lemma three (a : ℕ → ℕ) (h1 : a 1 = 1) (h2 : a 2 = 3)
   apply val_of_least hrec
   · refine ⟨by omega, ?_⟩
     intro i j k hi hij hjk hk
-    have hi' : i = 1 ∨ i = 2 ∨ i = 3 := by omega
-    have hj' : j = 1 ∨ j = 2 ∨ j = 3 := by omega
-    have hk' : k = 1 ∨ k = 2 ∨ k = 3 := by omega
-    rcases hi' with rfl | rfl | rfl <;> rcases hj' with rfl | rfl | rfl <;>
-      rcases hk' with rfl | rfl | rfl <;>
-      first
-        | omega
-        | norm_num [h1, h2]
+    interval_cases k <;> interval_cases j <;> interval_cases i <;> norm_num [h1, h2]
   · intro y hy hgood
     have := hgood.1
     omega
@@ -131,8 +120,8 @@ lemma general (a : ℕ → ℕ) (m : ℕ) (hm : 3 ≤ m) (h1 : a 1 = 1) (h2 : a 
         have h := hall 2 2 3 (by norm_num) le_rfl (by norm_num) (by norm_num)
         rw [hne 2 (by norm_num), hne 3 (by norm_num), h2, hk 3 le_rfl le_rfl] at h
         norm_num at h
-      · obtain ⟨p, hp⟩ : ∃ p, p = (m + 3) / 2 := ⟨_, rfl⟩
-        obtain ⟨q, hq⟩ : ∃ q, q = 3 * p - m - 2 := ⟨_, rfl⟩
+      · set p := (m + 3) / 2 with hp
+        set q := 3 * p - m - 2 with hq
         have h := hall 2 p q (by norm_num) (by omega) (by omega) (by omega)
         rw [hne 2 (by omega), hne p (by omega), hne q (by omega), h2,
           hk p (by omega) (by omega), hk q (by omega) (by omega)] at h
@@ -144,8 +133,8 @@ lemma general (a : ℕ → ℕ) (m : ℕ) (hm : 3 ≤ m) (h1 : a 1 = 1) (h2 : a 
         have h := hall 2 2 2 (by norm_num) le_rfl le_rfl (by norm_num)
         rw [hne 2 (by norm_num), h2] at h
         norm_num at h
-      · obtain ⟨p, hp⟩ : ∃ p, p = (m + 6) / 3 := ⟨_, rfl⟩
-        obtain ⟨q, hq⟩ : ∃ q, q = 4 * p - m - 4 := ⟨_, rfl⟩
+      · set p := (m + 6) / 3 with hp
+        set q := 4 * p - m - 4 with hq
         have h := hall 3 p q (by norm_num) (by omega) (by omega) (by omega)
         rw [hne 3 (by omega), hne p (by omega), hne q (by omega), hk 3 le_rfl (by omega),
           hk p (by omega) (by omega), hk q (by omega) (by omega)] at h
