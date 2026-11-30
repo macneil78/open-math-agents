@@ -91,19 +91,10 @@ theorem two_adic (n r : ℕ) (hr : 1 ≤ r) :
 theorem key (n r : ℕ) (hr : 1 ≤ r) :
     8 * r.factorial * n.factorial * (n + r).factorial ^ 3 ∣
       (4 * r).factorial * (4 * n).factorial := by
-  have hd : 8 * r.factorial * n.factorial * (n + r).factorial ^ 3 ≠ 0 := by positivity
-  have hn : (4 * r).factorial * (4 * n).factorial ≠ 0 := by positivity
-  rw [← Nat.factorization_prime_le_iff_dvd hd hn]
+  rw [← Nat.factorization_prime_le_iff_dvd (by positivity) (by positivity)]
   intro p pp
   have : Fact p.Prime := ⟨pp⟩
-  have f1 : r.factorial ≠ 0 := by positivity
-  have f2 : n.factorial ≠ 0 := by positivity
-  have f3 : (n + r).factorial ≠ 0 := by positivity
-  have f4 : (4 * r).factorial ≠ 0 := by positivity
-  have f5 : (4 * n).factorial ≠ 0 := by positivity
-  rw [Nat.factorization_mul (by positivity) (by positivity),
-    Nat.factorization_mul (by positivity) f2, Nat.factorization_mul (by norm_num) f1,
-    Nat.factorization_pow, Nat.factorization_mul f4 f5]
+  simp (disch := positivity) only [Nat.factorization_mul, Nat.factorization_pow]
   simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
   rw [Nat.factorization_def _ pp, Nat.factorization_def _ pp, Nat.factorization_def _ pp,
     Nat.factorization_def _ pp, Nat.factorization_def _ pp, Nat.factorization_def _ pp]
