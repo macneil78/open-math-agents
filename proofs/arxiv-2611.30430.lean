@@ -7,9 +7,8 @@ open OMA.S_arxiv_2611_30430
 theorem tri_pos {a b c : ℝ} (h : 0 < a * b * c) :
     (0 < a ∧ 0 < b ∧ 0 < c) ∨ (0 < a ∧ b < 0 ∧ c < 0) ∨ (a < 0 ∧ 0 < b ∧ c < 0) ∨
       (a < 0 ∧ b < 0 ∧ 0 < c) := by
-  rcases mul_pos_iff.1 h with ⟨h1, hc⟩ | ⟨h1, hc⟩
-  · rcases mul_pos_iff.1 h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> tauto
-  · rcases mul_neg_iff.1 h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> tauto
+  simp only [mul_pos_iff, mul_neg_iff] at h
+  tauto
 
 theorem fA (θ φ : ℝ) :
     B₀ θ φ + C₀ θ φ - A₀ θ φ = 2 * (φ * (θ + 1) * (2 * θ + φ - 1)) := by
@@ -67,13 +66,8 @@ theorem part5 (θ φ : ℝ) : (DirectlyAdmissible θ φ ∧ 0 < θ ∧ θ < 1 �
       mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)⟩, t0, t1, p0, p1⟩
 
 theorem heron_abs (a b c : ℝ) : heronQ |a| |b| |c| = heronQ a b c := by
-  have e : ∀ x y z : ℝ, heronQ x y z
-      = 2 * x ^ 2 * y ^ 2 + 2 * y ^ 2 * z ^ 2 + 2 * z ^ 2 * x ^ 2 - (x ^ 2) ^ 2 - (y ^ 2) ^ 2
-        - (z ^ 2) ^ 2 := by
-    intro x y z
-    unfold heronQ
-    ring
-  rw [e, e, sq_abs, sq_abs, sq_abs]
+  simp only [abs_eq_max_neg, max_def]
+  split_ifs <;> simp only [heronQ] <;> ring
 
 theorem heron_iff {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
     IsNondegTriangle a b c ↔ 0 < heronQ a b c := by
@@ -88,12 +82,8 @@ theorem heron_iff {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
       · rw [← h0] at h
         simp at h
       · exact h0
-    have hxyz : 0 < (-a + b + c) * (a - b + c) * (a + b - c) := by
-      have e : (a + b + c) * (-a + b + c) * (a - b + c) * (a + b - c)
-          = (a + b + c) * ((-a + b + c) * (a - b + c) * (a + b - c)) := by ring
-      rw [e] at h
-      have h2 := div_pos h hs'
-      rwa [mul_div_cancel_left₀ _ hs'.ne'] at h2
+    have hxyz : 0 < (-a + b + c) * (a - b + c) * (a + b - c) :=
+      (mul_pos_iff_of_pos_left hs').mp (by simpa only [mul_assoc] using h)
     rcases tri_pos hxyz with ⟨x, y, z⟩ | ⟨x, y, z⟩ | ⟨x, y, z⟩ | ⟨x, y, z⟩
     · exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
     · exfalso; linarith
