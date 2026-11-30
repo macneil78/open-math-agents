@@ -2,7 +2,8 @@ import OMAStatements.S_arxiv_2404_01508
 
 -- Problem: A Complete Congruence System for the Erdos-Straus Conjecture (arXiv:2404.01508),
 -- Theorems 3, 4 and 10.
--- Credit: @marcusbuffett
+-- Original proof: @marcusbuffett
+-- Simplification: @macneil78
 --
 -- Theorem 3: residues of odd n coprime to 3 modulo 24 are checked case by case.
 -- Theorem 4: 4/p = 1/(duv) + 1/(dup) + 1/(dvp) is equivalent to 4duv = p + u + v, that is
@@ -28,25 +29,14 @@ theorem thm3 (n : ℕ) (ho : Odd n) (_h5 : 5 ≤ n) (h3 : ¬ 3 ∣ n) : n ^ 2 �
 theorem key_eq (p d u v : ℕ) (hp : 0 < p) (hd : 0 < d) (hu : 0 < u) (hv : 0 < v) :
     ((4 : ℚ) / p = 1 / (d * u * v) + 1 / (d * u * p) + 1 / (d * v * p)) ↔
       (4 * d * u * v : ℚ) = p + u + v := by
-  have hp' : (p : ℚ) ≠ 0 := by positivity
-  have hd' : (d : ℚ) ≠ 0 := by positivity
-  have hu' : (u : ℚ) ≠ 0 := by positivity
-  have hv' : (v : ℚ) ≠ 0 := by positivity
-  have hne : (d * u * v * p : ℚ) ≠ 0 := by positivity
   have hR : (4 : ℚ) / p - (1 / (d * u * v) + 1 / (d * u * p) + 1 / (d * v * p)) =
       (d * u * v) * (4 * d * u * v - (p + u + v)) / (d * u * v * (d * u * v * p)) := by
-    field_simp
+    field_simp (disch := positivity)
     ring
   rw [← sub_eq_zero, hR, div_eq_zero_iff]
   have hduv : (d * u * v : ℚ) ≠ 0 := by positivity
   have hden : (d * u * v * (d * u * v * p) : ℚ) ≠ 0 := by positivity
-  constructor
-  · rintro (h | h)
-    · rcases mul_eq_zero.mp h with h | h
-      · exact absurd h hduv
-      · exact sub_eq_zero.mp h
-    · exact absurd h hden
-  · intro h; left; rw [h, sub_self, mul_zero]
+  simp only [mul_eq_zero, hduv, hden, false_or, or_false, sub_eq_zero]
 
 theorem thm4 (p d : ℕ) (hp : 0 < p) (hd : 0 < d) :
     HasTypeBSolution p d ↔ ∃ n : ℕ, 0 < n ∧ ((4 * d * n : ℤ) - 1) ∣ ((p : ℤ) + n) := by
@@ -74,18 +64,15 @@ theorem thm4 (p d : ℕ) (hp : 0 < p) (hd : 0 < d) :
 
 theorem es_even (j : ℕ) (hj : 0 < j) : EgyptianOrder3 (2 * j) := by
   refine ⟨j, 2 * j, 2 * j, hj, by omega, by omega, ?_⟩
-  have : (j : ℚ) ≠ 0 := by positivity
   push_cast
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 theorem es_three (k : ℕ) : EgyptianOrder3 (4 * k + 3) := by
   refine ⟨k + 1, 2 * (4 * k + 3) * (k + 1), 2 * (4 * k + 3) * (k + 1), by omega, by positivity,
     by positivity, ?_⟩
-  have h1 : ((k : ℚ) + 1) ≠ 0 := by positivity
-  have h2 : (4 * (k : ℚ) + 3) ≠ 0 := by positivity
   push_cast
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 theorem es_one (k d M a b : ℕ) (hd : 0 < d) (hk : k + d = M) (ha : M = 2 * d * a)
@@ -106,14 +93,10 @@ theorem es_one (k d M a b : ℕ) (hd : 0 < d) (hk : k + d = M) (ha : M = 2 * d *
     rw [Nat.cast_sub (by omega)]; push_cast; ring
   have hbQ : (M : ℚ) = (2 * d - 1) * b := by
     rw [← hd1]; exact_mod_cast hb
-  have hM' : (M : ℚ) ≠ 0 := by positivity
-  have ha' : (a : ℚ) ≠ 0 := by positivity
-  have hb' : (b : ℚ) ≠ 0 := by positivity
-  have hm' : (4 * (k : ℚ) + 1) ≠ 0 := by positivity
   have hR : (4 : ℚ) / (4 * k + 1 : ℕ) - (1 / (M : ℕ) + 1 / ((4 * k + 1) * a : ℕ) + 1 / ((4 * k + 1) * b : ℕ)) =
       (4 * M * a * b - ((4 * k + 1) * a * b + M * b + M * a)) / ((4 * k + 1) * M * a * b) := by
     push_cast
-    field_simp
+    field_simp (disch := positivity)
   rw [← sub_eq_zero, hR, div_eq_zero_iff]
   left
   linear_combination (-4 * a * b) * hkQ - b * haQ - a * hbQ
