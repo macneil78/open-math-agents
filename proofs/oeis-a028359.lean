@@ -2,7 +2,8 @@ import OMAStatements.S_oeis_a028359
 
 -- Problem: A028359: Two-bell analog of A028355.
 -- Upstream: formal-conjectures statements/oeis-a028359.lean:0 (declaration OMA.S_oeis_a028359.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
+-- Original proof: @agchua.
+-- Initial-coefficient simplification: @macneil78.
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 -- Proof idea: S(j) = j + floor(j/2), so c(n) = floor((n(n+1)+1)/3) (n(n+1) is even and not
 -- 1 mod 3), hence c(n+3) = c(n) + 2n + 4. So group n+3 has two digits more than group n and
@@ -104,50 +105,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a028359.main := by
     have h := congrArg (fun x : ℕ => (x : ℤ)) (hrecN m (by omega))
     push_cast at h
     linarith
-  · have a0 : a 0 = 0 := by norm_num [a, hc]
-    have a1 : a 1 = 1 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a2 : a 2 = 2 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a3 : a 3 = 12 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a4 : a 4 = 121 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a5 : a 5 = 212 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a6 : a 6 = 1212 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have hq : ∀ k : ℕ, (a (k + 7) : ℚ) = 101 * (a (k + 4) : ℚ) - 100 * (a (k + 1) : ℚ) := by
+  · have hq : ∀ k : ℕ, (a (k + 7) : ℚ) = 101 * (a (k + 4) : ℚ) - 100 * (a (k + 1) : ℚ) := by
       intro k
       have h := congrArg (fun x : ℕ => (x : ℚ)) (hrecN (k + 1) (by omega))
       rw [show k + 1 + 6 = k + 7 by omega, show k + 1 + 3 = k + 4 by omega] at h
       push_cast at h
       linarith
-    have e : PowerSeries.mk (fun n => (a n : ℚ)) *
-        (100 * PowerSeries.X ^ 6 - 101 * PowerSeries.X ^ 3 + 1) =
-        (PowerSeries.C : ℚ →+* PowerSeries ℚ) 100 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 6)
-          - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 101 *
-            (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3)
-          + PowerSeries.mk (fun n => (a n : ℚ)) := by
-      simp only [map_ofNat]
-      ring
-    have e2 : (PowerSeries.X * (10 * PowerSeries.X ^ 4 + 20 * PowerSeries.X ^ 3 +
-        12 * PowerSeries.X ^ 2 + 2 * PowerSeries.X + 1) : PowerSeries ℚ) =
-        PowerSeries.X ^ 5 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10
-          + PowerSeries.X ^ 4 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 20
-          + PowerSeries.X ^ 3 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 12
-          + PowerSeries.X ^ 2 * (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2
-          + PowerSeries.X ^ 1 := by
-      simp only [map_ofNat]
-      ring
-    rw [e, e2]
+    ring_nf
+    simp only [← map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ)]
     ext n
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
+    simp only [map_add, map_sub, map_neg, PowerSeries.coeff_X, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
       PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge n 7 with hn | hn
-    · interval_cases n
-      · norm_num [a0]
-      · norm_num [a1]
-      · norm_num [a2]
-      · norm_num [a3, a0]
-      · norm_num [a4, a1]
-      · norm_num [a5, a2]
-      · norm_num [a6, a3, a0]
+    · interval_cases n <;> norm_num [a, hc, Finset.sum_range_succ, d]
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
       simp (disch := omega) only [if_pos, if_neg, hq k, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       ring
