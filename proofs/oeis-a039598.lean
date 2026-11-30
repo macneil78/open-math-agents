@@ -2,7 +2,8 @@ import OMAStatements.S_oeis_a039598
 import Mathlib
 
 -- Problem: oeis-a039598 (Schulte's harmonic identity for the Catalan triangle)
--- Credit: @Aijy0264561
+-- Original proof: @Aijy0264561
+-- Simplification: @macneil78
 -- T(n,k)/(k+1)^2 = C(2n+2, n-k) / ((n+1)(k+1)), so the claim is g(M) = H_M C(2M,M)/2 with
 -- g(M) = sum_{k<M} C(2M, M-1-k)/(k+1). Termwise (M+1) g(M+1) - 2(2M+1) g(M) telescopes to
 -- sum_{k<=M} (k+1) C(2M+2, M-k) / (M+1) = C(2M+1, M) (ballot differences), and induction closes it.
@@ -105,12 +106,6 @@ lemma step (M : ℕ) :
     set A := ((2 * M).choose j : ℚ)
     push_cast at r1 r2' ⊢
     rw [hjk] at r1 r2'
-    have hk1 : (k : ℚ) + 1 ≠ 0 := by positivity
-    have hM1 : (M : ℚ) + 1 ≠ 0 := by positivity
-    have hMk : (M : ℚ) - k ≠ 0 := by
-      have : (k : ℚ) < M := by exact_mod_cast hk'
-      linarith
-    have hMk2 : (M : ℚ) + 2 + k ≠ 0 := by positivity
     -- solve A and C in terms of B
     have hC : C = B * (M - k) / (2 * M + 2) := by
       rw [eq_div_iff (by positivity)]
@@ -119,7 +114,7 @@ lemma step (M : ℕ) :
       rw [eq_div_iff (by positivity)]
       linear_combination r2'
     rw [hA, hC]
-    field_simp
+    field_simp (disch := positivity)
     ring
   rw [sum_congr rfl hterm, ← sum_div]
   have hlast : ((M : ℚ) + 1) * (((2 * (M + 1)).choose (M + 1 - 1 - M) : ℚ) / ((M : ℚ) + 1)) =
@@ -130,8 +125,7 @@ lemma step (M : ℕ) :
   rw [sum_range_succ] at hw
   push_cast at hw ⊢
   rw [hw]
-  have hM1 : (M : ℚ) + 1 ≠ 0 := by positivity
-  field_simp
+  field_simp (disch := positivity)
   rw [show 2 * (M + 1) - 1 = 2 * M + 1 by omega]
 
 lemma g_eq (M : ℕ) : g M = harmonic M * ((2 * M).choose M : ℚ) / 2 := by
@@ -148,22 +142,15 @@ lemma g_eq (M : ℕ) : g M = harmonic M * ((2 * M).choose M : ℚ) / 2 := by
     rw [ih] at hs
     rw [harmonic_succ]
     have hM1 : (M : ℚ) + 1 ≠ 0 := by positivity
-    have : g (M + 1) * ((M : ℚ) + 1) =
-        ((harmonic M + ((M + 1 : ℕ) : ℚ)⁻¹) * ((2 * (M + 1)).choose (M + 1) : ℚ) / 2) *
-          ((M : ℚ) + 1) := by
-      have e : ((harmonic M + ((M + 1 : ℕ) : ℚ)⁻¹) * ((2 * (M + 1)).choose (M + 1) : ℚ) / 2) *
-          ((M : ℚ) + 1) = harmonic M * ((2 * (M + 1)).choose (M + 1) : ℚ) * ((M : ℚ) + 1) / 2 +
-          ((2 * (M + 1)).choose (M + 1) : ℚ) / 2 := by
-        push_cast; field_simp
-      rw [e]
-      linear_combination hs - (harmonic M / 2) * hc' - (1 / 2) * hce
-    exact mul_right_cancel₀ hM1 this
+    apply mul_right_cancel₀ hM1
+    push_cast
+    field_simp (disch := positivity)
+    linear_combination 2 * hs - harmonic M * hc' - hce
 
 theorem a039598 : ∀ n : ℕ,
     (∑ k ∈ range (n + 1), catalanTriangle n k / ((k : ℚ) + 1) ^ 2) =
       harmonic (n + 1) * (catalan n : ℚ) * (2 * (n : ℚ) + 1) / ((n : ℚ) + 1) := by
   intro n
-  have hn1 : (n : ℚ) + 1 ≠ 0 := by positivity
   have hterm : ∀ k ∈ range (n + 1), catalanTriangle n k / ((k : ℚ) + 1) ^ 2 =
       ((2 * (n + 1)).choose (n + 1 - 1 - k) : ℚ) / (k + 1) / ((n : ℚ) + 1) := by
     intro k hk
@@ -177,13 +164,11 @@ theorem a039598 : ∀ n : ℕ,
       exact_mod_cast r
     rw [show 2 * n + 1 + 1 - (n - k) = n + k + 2 by omega] at r'
     push_cast at r' ⊢
-    have hk1 : (k : ℚ) + 1 ≠ 0 := by positivity
-    have hnk : (n : ℚ) + k + 2 ≠ 0 := by positivity
     have hC : ((2 * n + 1).choose (n - k) : ℚ) =
         ((2 * n + 1 + 1).choose (n - k) : ℚ) * (n + k + 2) / (2 * n + 2) := by
       rw [eq_div_iff (by positivity)]; linear_combination r'
     rw [hC]
-    field_simp
+    field_simp (disch := positivity)
   rw [sum_congr rfl hterm, ← sum_div]
   have hg : ∑ k ∈ range (n + 1), ((2 * (n + 1)).choose (n + 1 - 1 - k) : ℚ) / (k + 1) =
       g (n + 1) := by
@@ -202,7 +187,7 @@ theorem a039598 : ∀ n : ℕ,
     rw [eq_div_iff (by positivity)]; linear_combination hc'
   rw [hcatv, hcv]
   push_cast
-  field_simp
+  field_simp (disch := positivity)
 
 end OMA.A039598proof
 
