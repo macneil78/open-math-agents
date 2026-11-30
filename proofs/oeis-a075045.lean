@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a075045
 import Mathlib
 
+-- Denominator-proof simplification: @macneil78.
 namespace OMA.S_oeis_a075045
 
 lemma ch_succ (N k : ℕ) (hk : k ≤ N + 1) :
@@ -126,14 +127,7 @@ lemma step (n : ℕ) :
   have p1 : (0:ℚ) < 2 ^ n := by positivity
   rw [show 3 * (n:ℚ) + 5 - (n + 1) = 2 * n + 4 by ring, show 3 * (n:ℚ) + 6 - (n + 1) = 2 * n + 5 by ring,
     show 3 * (n:ℚ) + 7 - (n + 1) = 2 * n + 6 by ring] at hs
-  have q1 : (2 * (n:ℚ) + 4) ≠ 0 := by positivity
-  have q2 : (2 * (n:ℚ) + 5) ≠ 0 := by positivity
-  have q3 : (2 * (n:ℚ) + 6) ≠ 0 := by positivity
-  have q4 : (3 * (n:ℚ) + 5) ≠ 0 := by positivity
-  have q5 : (3 * (n:ℚ) + 6) ≠ 0 := by positivity
-  have q6 : (3 * (n:ℚ) + 7) ≠ 0 := by positivity
-  have q7 : ((n:ℚ) + 2) ≠ 0 := by positivity
-  field_simp at hs ⊢
+  field_simp (disch := positivity) at hs ⊢
   linear_combination (-1/6 : ℚ) * hs
 
 lemma H_succ (n : ℕ) :
@@ -150,9 +144,6 @@ lemma H_succ (n : ℕ) :
     rw [show 3 * (n + 1) + 7 = 3 * n + 10 by ring]
   have hH0 : H n = (Nat.choose (3 * n + 7) (n + 1) : ℚ) := rfl
   rw [hH, hH0]
-  have q1 : ((n:ℚ) + 2) ≠ 0 := by positivity
-  have q2 : (2 * (n:ℚ) + 7) ≠ 0 := by positivity
-  have q3 : (2 * (n:ℚ) + 8) ≠ 0 := by positivity
   rw [mul_div_assoc', eq_div_iff (by positivity)]
   generalize (Nat.choose (3 * n + 10) (n + 2) : ℚ) = X at *
   generalize (Nat.choose (3 * n + 9) (n + 1) : ℚ) = Z at *
@@ -172,21 +163,12 @@ lemma rec_q (m : ℕ) :
   have s1 := step (m + 1)
   rw [H_succ m] at s1
   push_cast at s1
-  have q1 : ((m:ℚ) + 2) ≠ 0 := by positivity
-  have q2 : ((m:ℚ) + 3) ≠ 0 := by positivity
-  have q3 : (3 * (m:ℚ) + 5) ≠ 0 := by positivity
-  have q4 : (3 * (m:ℚ) + 7) ≠ 0 := by positivity
-  have q5 : (2 * (m:ℚ) + 7) ≠ 0 := by positivity
-  have q6 : (2 * (m:ℚ) + 8) ≠ 0 := by positivity
-  have q7 : ((m:ℚ) + 4) ≠ 0 := by positivity
-  have q8 : (3 * (m:ℚ) + 8) ≠ 0 := by positivity
-  have q9 : (3 * (m:ℚ) + 10) ≠ 0 := by positivity
   have e1 : (a (m + 1) : ℚ) = (27 * (a m : ℚ) + 2 * ((m:ℚ) + 3) * (7 * (m:ℚ) + 15) / (((m:ℚ) + 2) * (3 * (m:ℚ) + 5) * (3 * (m:ℚ) + 7)) * H m) / 4 := by
     linarith
   have e2 : (a (m + 2) : ℚ) = (27 * (a (m + 1) : ℚ) + 2 * ((m:ℚ) + 1 + 3) * (7 * ((m:ℚ) + 1) + 15) / (((m:ℚ) + 1 + 2) * (3 * ((m:ℚ) + 1) + 5) * (3 * ((m:ℚ) + 1) + 7)) * (H m * (((3 * (m:ℚ) + 8) * (3 * (m:ℚ) + 9) * (3 * (m:ℚ) + 10)) / (((m:ℚ) + 2) * (2 * (m:ℚ) + 7) * (2 * (m:ℚ) + 8)))))/ 4 := by
     linarith
   rw [e2, e1]
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 end OMA.S_oeis_a075045
